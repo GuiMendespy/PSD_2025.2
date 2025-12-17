@@ -1,4 +1,7 @@
-import tipos_pacotes::*;
+//------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------MÓDULO DISPLAY---------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------
+
 
 module display (
     input  logic       clk,
@@ -7,6 +10,7 @@ module display (
     input  bcdPac_t    bcd_packet_operacional, bcd_packet_setup,
     output logic [6:0] HEX0, HEX1, HEX2, HEX3, HEX4, HEX5
 );
+  
     enum logic [1:0] { disponivel, operacional, setup } estado;
 
     always_ff @(posedge clk) begin
@@ -64,6 +68,7 @@ module display (
                         4'h9: HEX0 = 7'b0011000;
                         4'hA: HEX0 = 7'b0111111;
                         4'hB: HEX0 = 7'b1111111;
+								default: HEX0 = 7'b1111111;
                     endcase
                     case (bcd_packet_operacional.BCD1)
                         4'h0: HEX1 = 7'b1000000;
@@ -78,6 +83,7 @@ module display (
                         4'h9: HEX1 = 7'b0011000;
                         4'hA: HEX1 = 7'b0111111;
                         4'hB: HEX1 = 7'b1111111;
+								default: HEX1 = 7'b1111111;
                     endcase
                     case (bcd_packet_operacional.BCD2)
                         4'h0: HEX2 = 7'b1000000;
@@ -92,6 +98,7 @@ module display (
                         4'h9: HEX2 = 7'b0011000;
                         4'hA: HEX2 = 7'b0111111;
                         4'hB: HEX2 = 7'b1111111;
+								default: HEX2 = 7'b1111111;
                     endcase
                     case (bcd_packet_operacional.BCD3)
                         4'h0: HEX3 = 7'b1000000;
@@ -106,6 +113,7 @@ module display (
                         4'h9: HEX3 = 7'b0011000;
                         4'hA: HEX3 = 7'b0111111;
                         4'hB: HEX3 = 7'b1111111;
+								default: HEX3 = 7'b1111111;
                     endcase
                     case (bcd_packet_operacional.BCD4)
                         4'h0: HEX4 = 7'b1000000;
@@ -120,6 +128,7 @@ module display (
                         4'h9: HEX4 = 7'b0011000;
                         4'hA: HEX4 = 7'b0111111;
                         4'hB: HEX4 = 7'b1111111;
+								default: HEX4 = 7'b1111111;
                     endcase
                     case (bcd_packet_operacional.BCD5)
                         4'h0: HEX5 = 7'b1000000;
@@ -134,6 +143,7 @@ module display (
                         4'h9: HEX5 = 7'b0011000;
                         4'hA: HEX5 = 7'b0111111;
                         4'hB: HEX5 = 7'b1111111;
+								default: HEX5 = 7'b1111111;
                     endcase
                 end
 
@@ -151,6 +161,7 @@ module display (
                         4'h9: HEX0 = 7'b0011000;
                         4'hA: HEX0 = 7'b0111111;
                         4'hB: HEX0 = 7'b1111111;
+								default: HEX0 = 7'b1111111;
                     endcase
                     case (bcd_packet_setup.BCD1)
                         4'h0: HEX1 = 7'b1000000;
@@ -165,6 +176,7 @@ module display (
                         4'h9: HEX1 = 7'b0011000;
                         4'hA: HEX1 = 7'b0111111;
                         4'hB: HEX1 = 7'b1111111;
+								default: HEX1 = 7'b1111111;
                     endcase
                     case (bcd_packet_setup.BCD2)
                         4'h0: HEX2 = 7'b1000000;
@@ -179,6 +191,7 @@ module display (
                         4'h9: HEX2 = 7'b0011000;
                         4'hA: HEX2 = 7'b0111111;
                         4'hB: HEX2 = 7'b1111111;
+								default: HEX2 = 7'b1111111;
                     endcase
                     case (bcd_packet_setup.BCD3)
                         4'h0: HEX3 = 7'b1000000;
@@ -193,6 +206,7 @@ module display (
                         4'h9: HEX3 = 7'b0011000;
                         4'hA: HEX3 = 7'b0111111;
                         4'hB: HEX3 = 7'b1111111;
+								default: HEX3 = 7'b1111111;
                     endcase
                     case (bcd_packet_setup.BCD4)
                         4'h0: HEX4 = 7'b1000000;
@@ -207,6 +221,7 @@ module display (
                         4'h9: HEX4 = 7'b0011000;
                         4'hA: HEX4 = 7'b0111111;
                         4'hB: HEX4 = 7'b1111111;
+								default: HEX4 = 7'b1111111;
                     endcase
                     case (bcd_packet_setup.BCD5)
                         4'h0: HEX5 = 7'b1000000;
@@ -221,8 +236,17 @@ module display (
                         4'h9: HEX5 = 7'b0011000;
                         4'hA: HEX5 = 7'b0111111;
                         4'hB: HEX5 = 7'b1111111;
+								default: HEX5 = 7'b1111111;
                     endcase
                 end
+					 default: begin
+                    HEX0 = 7'b1111111;
+                    HEX1 = 7'b1111111;
+                    HEX2 = 7'b1111111;
+                    HEX3 = 7'b1111111;
+                    HEX4 = 7'b1111111;
+                    HEX5 = 7'b1111111;
+					  end
             endcase
         end
     end

@@ -1,6 +1,7 @@
-typedef struct packed {
-    logic [19:0] [3:0] digits;
-    } senhaPac_t;
+//------------------------------------------------------------------------------------------------------------------------
+//------------------------------MÓDULO DECODIFICADOR DE TECLADO-----------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------
+
 
 module decodificador_de_teclado (
 input 		logic		clk,
@@ -40,14 +41,18 @@ output		logic 		digitos_valid
   always_ff @(posedge rst or posedge clk) begin
       if (rst) begin
         estado <= leitura;
+        lin_matriz <= 4'b0111;
+        col_lida <= 4'b1111;
         ta <= 0;
         td <= 0;
-        lin_matriz <= 4'b0111;
+		  digitos_value = 80'hFFFFFFFFFFFFFFFFFFFF;
       end else
         case (estado)
 
           reset: begin
+            digitos_value = '{default:'hF};
             ta <= 0;
+            col_lida <= 4'b1111;
             td <= 0;
             estado <= leitura;
           end
@@ -55,11 +60,12 @@ output		logic 		digitos_valid
             ta <= ta + 1;
             if (c0) begin
               col_lida <= col_matriz;
-              td <= 0;
+              td <= 2;
               estado <= db;
             end
-            else if (ta >= 5000) begin
+            else if (ta >= 5000 && digitos_value[3:0] != 'hF) begin
                 estado <= arrayComE_up;
+        		digitos_value = '{default:'hE};
             end
             else if (!enable) begin
                 estado <= tecladoDesativado;
@@ -84,32 +90,64 @@ output		logic 		digitos_valid
           end
           decodificar: begin
             td <= 0;
+            ta <= 0;
             if (((lin_matriz << 4) | col_matriz) == 8'b11100111) begin
                 estado <= arrayValido;
             end
-            else if(((lin_matriz << 4) | col_matriz) == 8'b11101101)
-                estado <= arrayComB_up;
-            else estado <= inserirNoArray;
+            else if(((lin_matriz << 4) | col_matriz) == 8'b11101101) begin
+                estado <= arrayComB_up; 
+					digitos_value = '{default:'hB};
+				end
+            else begin
+					estado <= inserirNoArray;
+					digitos_value.digits[19]  <= digitos_value.digits[18];
+					digitos_value.digits[18]  <= digitos_value.digits[17];
+					digitos_value.digits[17]  <= digitos_value.digits[16];
+					digitos_value.digits[16]  <= digitos_value.digits[15];
+					digitos_value.digits[15]  <= digitos_value.digits[14];
+					digitos_value.digits[14]  <= digitos_value.digits[13];
+					digitos_value.digits[13]  <= digitos_value.digits[12];
+					digitos_value.digits[12]  <= digitos_value.digits[11];
+					digitos_value.digits[11]  <= digitos_value.digits[10];
+					digitos_value.digits[10]  <= digitos_value.digits[9];
+					digitos_value.digits[9] <= digitos_value.digits[8];
+					digitos_value.digits[8] <= digitos_value.digits[7];
+					digitos_value.digits[7] <= digitos_value.digits[6];
+					digitos_value.digits[6] <= digitos_value.digits[5];
+					digitos_value.digits[5] <= digitos_value.digits[4];
+					digitos_value.digits[4] <= digitos_value.digits[3];
+					digitos_value.digits[3] <= digitos_value.digits[2];
+					digitos_value.digits[2] <= digitos_value.digits[1];
+					digitos_value.digits[1] <= digitos_value.digits[0];
+
+					digitos_value.digits[0] <= tecla_lida;
+				end
           end
           arrayValido: begin
             td <= 0;
             estado <= limparArray;
+				digitos_value = '{default:'hF};
           end
           arrayComB_up: begin
             td <= 0;
             estado <= arrayComB_down;
+            digitos_value = '{default:'hB};
           end
           arrayComB_down: begin
             td <= 0;
             estado <= limparArray;
+            digitos_value = '{default:'hF};
           end
           arrayComE_up: begin
             td <= 0;
+            ta <= 0;
             estado <= arrayComE_down;
+				digitos_value = '{default:'hE};
           end
           arrayComE_down: begin
             td <= 0;
             estado <= limparArray;
+				digitos_value = '{default:'hF};
           end
           limparArray: begin
             if(c1) begin
@@ -118,6 +156,7 @@ output		logic 		digitos_valid
             end
           end
           inserirNoArray: begin
+			 
             if (c1) begin
                 ta <= 0;
                 estado <= leitura;
@@ -131,13 +170,15 @@ output		logic 		digitos_valid
           default: begin
             td <= 0;
             ta <= 0;
-            estado <= leitura;
+            estado <= reset;
             lin_matriz <= 4'b0111;
           end
         endcase
   end
 
   always_ff @(negedge clk or posedge rst) begin
+      if (rst) begin
+      end else
         if ((estado == arrayComB_up) || (estado == arrayComE_up)) begin
            digitos_valid <= 1;
         end
@@ -148,16 +189,11 @@ output		logic 		digitos_valid
   end
 
   always_comb begin
-    if (rst) begin;
-      digitos_value = '{default:'hF};
-    end case (estado)
-      reset:  begin
-        digitos_value = '{default:'hF};
-      end
-      leitura: begin
-      end
-      db: begin
-      end
+    if (rst) begin
+	   tecla_lida = 4'hF;
+	   nova_tecla = 0;
+    end
+	 else case (estado)
       decodificar: begin
 
         case ((lin_matriz << 4) | col_lida)
@@ -182,47 +218,9 @@ output		logic 		digitos_valid
           end
         endcase
       end
-      arrayValido: begin
-      end
-      arrayComB_up: begin
-        digitos_value = '{default:'hB};
-      end
-      arrayComB_down: begin
-      end
-      arrayComE_up: begin
-        digitos_value = '{default:'hE};
-      end
-      arrayComE_down: begin
-      end
-      limparArray: begin
-        digitos_value = '{default:'hF};
-      end
-      inserirNoArray: begin
-        if (nova_tecla) begin
-                  digitos_value.digits[0]  = digitos_value.digits[1];
-                  digitos_value.digits[1]  = digitos_value.digits[2];
-                  digitos_value.digits[2]  = digitos_value.digits[3];
-                  digitos_value.digits[3]  = digitos_value.digits[4];
-                  digitos_value.digits[4]  = digitos_value.digits[5];
-                  digitos_value.digits[5]  = digitos_value.digits[6];
-                  digitos_value.digits[6]  = digitos_value.digits[7];
-                  digitos_value.digits[7]  = digitos_value.digits[8];
-                  digitos_value.digits[8]  = digitos_value.digits[9];
-                  digitos_value.digits[9]  = digitos_value.digits[10];
-                  digitos_value.digits[10] = digitos_value.digits[11];
-                  digitos_value.digits[11] = digitos_value.digits[12];
-                  digitos_value.digits[12] = digitos_value.digits[13];
-                  digitos_value.digits[13] = digitos_value.digits[14];
-                  digitos_value.digits[14] = digitos_value.digits[15];
-                  digitos_value.digits[15] = digitos_value.digits[16];
-                  digitos_value.digits[16] = digitos_value.digits[17];
-                  digitos_value.digits[17] = digitos_value.digits[18];
-                  digitos_value.digits[18] = digitos_value.digits[19];
-
-                  digitos_value.digits[19] = tecla_lida;
-                end
-      end
-      tecladoDesativado: begin
+      default: begin
+		  tecla_lida = 4'hF;
+		  nova_tecla = 0;
       end
     endcase
   end

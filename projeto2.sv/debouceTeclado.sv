@@ -22,12 +22,11 @@ module debouce_teclado(
 
                 4'01111:begin
                   estado <= db;
-                
               if(valid_prov) begin
                 estado <= db;
                 tp <= 0;
               end
-              else if(clk) begin 
+              else if(clk) begin
                 estado <= inicial;
               end
             end
@@ -44,7 +43,7 @@ module debouce_teclado(
             a : begin
               if(!valid_prov) begin
                 estado <= temp;
-              end 
+              end
             end
             temp: begin
               estado <= inicial;
@@ -68,8 +67,3 @@ module debouce_teclado(
     endcase
   end
 endmodule
-            
-          
-            
-          
-    
